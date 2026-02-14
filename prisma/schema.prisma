@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id          String     @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  endpoints   Endpoint[]
+}
+
+model Endpoint {
+  id          String   @id @default(cuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  method      String   // GET, POST, PUT, DELETE, PATCH
+  path        String   // /users, /auth/login
+  description String?
+  authRequired Boolean @default(false)
+  
+  // JSON Schema stored as JSON string
+  requestSchema  String? @default("{}")
+  responseSchema String? @default("{}")
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([projectId])
+}
