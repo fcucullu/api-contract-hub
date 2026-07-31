@@ -26,8 +26,16 @@ export default function HomePage() {
   const fetchProjects = async () => {
     try {
       const res = await fetch('/api/projects')
+      if (!res.ok) {
+        throw new Error('Failed to fetch projects')
+      }
       const data = await res.json()
-      setProjects(data)
+      if (Array.isArray(data)) {
+        setProjects(data)
+      } else {
+        console.error('API returned non-array:', data)
+        setProjects([])
+      }
     } catch (error) {
       console.error('Error fetching projects:', error)
     } finally {

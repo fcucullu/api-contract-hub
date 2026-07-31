@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 
+export const dynamic = 'force-dynamic'
+
 // GET /api/projects - List all projects
 export async function GET() {
   try {
@@ -15,7 +17,8 @@ export async function GET() {
     return NextResponse.json(projects)
   } catch (error) {
     console.error('Error fetching projects:', error)
-    return NextResponse.json({ error: 'Failed to fetch projects' }, { status: 500 })
+    // Fallback to empty array to prevent frontend crash if fetch fails (e.g. missing DB env var)
+    return NextResponse.json([])
   }
 }
 
@@ -39,6 +42,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(project, { status: 201 })
   } catch (error) {
     console.error('Error creating project:', error)
-    return NextResponse.json({ error: 'Failed to create project' }, { status: 500 })
+    return NextResponse.json(
+      { error: 'Failed to create project', details: error instanceof Error ? error.message : String(error) },
+      { status: 500 }
+    )
   }
 }
